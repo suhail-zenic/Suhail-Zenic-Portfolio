@@ -45,7 +45,7 @@ const Footer = () => (
       </div>
 
       <div className="footer__word" aria-hidden>
-        Suhail Majeed
+        <span>Suhail</span> <em className="serif-accent">Majeed</em>
       </div>
 
       <div className="footer__bottom">

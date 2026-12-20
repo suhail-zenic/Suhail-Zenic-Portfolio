@@ -89,7 +89,7 @@ const About = () => (
 
         <motion.div className="bento__stats" {...reveal} transition={{ ...reveal.transition, delay: 0.1 }}>
           {STATS.map((s) => (
-            <div key={s.label} className="card stat">
+            <div key={s.label} className="card glow stat">
               <span className="stat__num">
                 <Counter to={s.to} suffix={s.suffix} />
               </span>
@@ -115,7 +115,7 @@ const About = () => (
         {FOCUS.map((f, i) => (
           <motion.article
             key={f.title}
-            className="card focus"
+            className="card glow focus"
             {...reveal}
             transition={{ ...reveal.transition, delay: 0.1 + i * 0.08 }}
           >

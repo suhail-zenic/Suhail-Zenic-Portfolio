@@ -4,6 +4,7 @@ import { MotionConfig } from 'framer-motion';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Marquee from './components/Marquee';
+import Manifesto from './components/Manifesto';
 import About from './components/About';
 import Skills from './components/Skills';
 import Portfolio from './components/Portfolio';
@@ -14,19 +15,40 @@ import Blog from './components/Blog';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
+import ProjectCart from './components/ProjectCart';
 
+const THEME_KEY = 'theme';
+
+/** Dark is the signature look; light stays one click away. */
 const getInitialTheme = () => {
-  const saved = localStorage.getItem('darkMode');
-  if (saved !== null) return JSON.parse(saved);
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+  const saved = localStorage.getItem(THEME_KEY);
+  if (saved === 'light') return false;
+  return true;
+};
+
+/** Cards with the `glow` class get a spotlight that follows the pointer. */
+const useGlow = () => {
+  useEffect(() => {
+    const onMove = (e) => {
+      const el = e.target.closest?.('.glow');
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--gx', `${e.clientX - r.left}px`);
+      el.style.setProperty('--gy', `${e.clientY - r.top}px`);
+    };
+    document.addEventListener('pointermove', onMove, { passive: true });
+    return () => document.removeEventListener('pointermove', onMove);
+  }, []);
 };
 
 function App() {
   const [darkMode, setDarkMode] = useState(getInitialTheme);
+  useGlow();
 
   useEffect(() => {
-    localStorage.setItem('darkMode', JSON.stringify(darkMode));
+    localStorage.setItem(THEME_KEY, darkMode ? 'dark' : 'light');
     document.documentElement.classList.toggle('dark', darkMode);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', darkMode ? '#0a0b08' : '#f1efe7');
   }, [darkMode]);
 
   return (
@@ -36,6 +58,7 @@ function App() {
       <main id="main">
         <Hero />
         <Marquee />
+        <Manifesto />
         <About />
         <Skills />
         <Portfolio />
@@ -46,6 +69,7 @@ function App() {
         <Contact />
       </main>
       <Footer />
+      <ProjectCart />
       <ScrollToTop />
     </MotionConfig>
   );

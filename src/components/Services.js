@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { FiLayout, FiRepeat, FiBox, FiTruck, FiTrendingUp, FiUsers, FiPlus, FiCheck } from 'react-icons/fi';
-import { SectionHeader, reveal, startProject } from './utils';
+import { SectionHeader, reveal, addToProject, removeFromProject, useProject } from './utils';
 
 const SERVICES = [
   {
@@ -55,46 +55,67 @@ const SERVICES = [
   }
 ];
 
-const Services = () => (
-  <section id="services" className="section section--tint">
-    <div className="container">
-      <SectionHeader eyebrow="Services" title="Pick what you need." accent="I'll handle the rest." align="center">
-        Shopify-only engagements, scoped like a product team. Tap <strong>Add to project</strong> and I&apos;ll
-        pre-fill the contact form for you.
-      </SectionHeader>
+const Services = () => {
+  const project = useProject();
 
-      <div className="services">
-        {SERVICES.map((s, i) => (
-          <motion.article
-            key={s.title}
-            className={`card service service--${s.tone}`}
-            {...reveal}
-            transition={{ ...reveal.transition, delay: (i % 3) * 0.08 }}
-          >
-            <div className="service__top">
-              <span className="service__icon">
-                <s.icon />
-              </span>
-              {s.tag && <span className="badge">{s.tag}</span>}
-            </div>
-            <h3>{s.title}</h3>
-            <p className="service__desc">{s.description}</p>
-            <ul className="service__list">
-              {s.features.map((f) => (
-                <li key={f}>
-                  <FiCheck aria-hidden />
-                  {f}
-                </li>
-              ))}
-            </ul>
-            <button type="button" className="service__add" onClick={() => startProject(s.title)}>
-              <FiPlus aria-hidden /> Add to project
-            </button>
-          </motion.article>
-        ))}
+  return (
+    <section id="services" className="section section--tint">
+      <div className="container">
+        <SectionHeader eyebrow="Services" title="Pick what you need." accent="I'll handle the rest." align="center">
+          Shop my services like you would a store. <strong>Add to project</strong> drops them in your cart, and
+          they&apos;re pre-filled in the contact form.
+        </SectionHeader>
+
+        <div className="services">
+          {SERVICES.map((s, i) => {
+            const added = project.includes(s.title);
+            return (
+              <motion.article
+                key={s.title}
+                className={`card glow service service--${s.tone} ${added ? 'is-added' : ''}`}
+                {...reveal}
+                transition={{ ...reveal.transition, delay: (i % 3) * 0.08 }}
+              >
+                <div className="service__top">
+                  <span className="service__icon">
+                    <s.icon />
+                  </span>
+                  <span className="service__num mono">{String(i + 1).padStart(2, '0')}</span>
+                  {s.tag && <span className="badge">{s.tag}</span>}
+                </div>
+                <h3>{s.title}</h3>
+                <p className="service__desc">{s.description}</p>
+                <ul className="service__list">
+                  {s.features.map((f) => (
+                    <li key={f}>
+                      <FiCheck aria-hidden />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+                <button
+                  type="button"
+                  className={`service__add ${added ? 'is-added' : ''}`}
+                  aria-pressed={added}
+                  onClick={() => (added ? removeFromProject(s.title) : addToProject(s.title))}
+                >
+                  {added ? (
+                    <>
+                      <FiCheck aria-hidden /> In your project <span className="service__undo">Remove</span>
+                    </>
+                  ) : (
+                    <>
+                      <FiPlus aria-hidden /> Add to project
+                    </>
+                  )}
+                </button>
+              </motion.article>
+            );
+          })}
+        </div>
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};
 
 export default Services;

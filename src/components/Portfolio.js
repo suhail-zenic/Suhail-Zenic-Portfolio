@@ -172,6 +172,21 @@ const FILTERS = [
   { key: 'home', label: 'Home decor' }
 ];
 
+const tilt = (e) => {
+  if (e.pointerType !== 'mouse') return;
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width - 0.5;
+  const y = (e.clientY - r.top) / r.height - 0.5;
+  el.style.setProperty('--ry', `${x * 8}deg`);
+  el.style.setProperty('--rx', `${-y * 8}deg`);
+};
+
+const untilt = (e) => {
+  e.currentTarget.style.setProperty('--ry', '0deg');
+  e.currentTarget.style.setProperty('--rx', '0deg');
+};
+
 const Portfolio = () => {
   const [filter, setFilter] = useState('all');
   const list = useMemo(() => (filter === 'all' ? STORES : STORES.filter((s) => s.category === filter)), [filter]);
@@ -211,8 +226,10 @@ const Portfolio = () => {
                 href={store.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`work ${idx === 0 && filter === 'all' ? 'work--wide' : ''}`}
+                className={`work glow ${idx === 0 && filter === 'all' ? 'work--wide' : ''}`}
                 style={{ '--accent': store.accent }}
+                onPointerMove={tilt}
+                onPointerLeave={untilt}
                 initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.96 }}

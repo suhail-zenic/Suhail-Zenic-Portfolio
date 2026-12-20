@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { FiMail, FiPhone, FiGlobe, FiSend, FiCheck, FiCopy } from 'react-icons/fi';
+import { FiMail, FiPhone, FiGlobe, FiSend, FiCheck, FiCopy, FiClock } from 'react-icons/fi';
 import { FaGithub, FaLinkedinIn, FaXTwitter, FaInstagram } from 'react-icons/fa6';
-import { reveal } from './utils';
+import { reveal, publishProject } from './utils';
 
 const EMAIL = 'suhail.codes99@gmail.com';
 const PHONE = '+917736132338';
@@ -30,6 +30,7 @@ const Contact = () => {
   const [form, setForm] = useState({ name: '', email: '', store: '', message: '' });
   const [sent, setSent] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [localTime, setLocalTime] = useState('');
 
   useEffect(() => {
     const onPrefill = (e) => {
@@ -37,8 +38,27 @@ const Contact = () => {
       setTopics((t) => (t.includes(topic) ? t : [...t, topic]));
       setPicked((p) => (p.includes(topic) ? p : [...p, topic]));
     };
+    const onRemove = (e) => setPicked((p) => p.filter((x) => x !== e.detail));
     window.addEventListener('prefill-contact', onPrefill);
-    return () => window.removeEventListener('prefill-contact', onPrefill);
+    window.addEventListener('project-remove', onRemove);
+    return () => {
+      window.removeEventListener('prefill-contact', onPrefill);
+      window.removeEventListener('project-remove', onRemove);
+    };
+  }, []);
+
+  useEffect(() => {
+    publishProject(picked);
+  }, [picked]);
+
+  useEffect(() => {
+    const tick = () =>
+      setLocalTime(
+        new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' })
+      );
+    tick();
+    const t = setInterval(tick, 30000);
+    return () => clearInterval(t);
   }, []);
 
   const toggle = (t) => setPicked((p) => (p.includes(t) ? p.filter((x) => x !== t) : [...p, t]));
@@ -76,6 +96,9 @@ const Contact = () => {
     <section id="contact" className="section contact">
       <div className="container">
         <motion.div className="contact__panel" {...reveal}>
+          <div className="contact__ghost" aria-hidden>
+            Let&apos;s talk
+          </div>
           <div className="contact__intro">
             <span className="eyebrow eyebrow--light">Contact</span>
             <h2>
@@ -106,6 +129,14 @@ const Contact = () => {
                 <FiGlobe aria-hidden />
                 <span>Remote, working with merchants worldwide</span>
               </li>
+              {localTime && (
+                <li>
+                  <FiClock aria-hidden />
+                  <span>
+                    It&apos;s <strong className="mono contact__time">{localTime}</strong> for me in India (IST)
+                  </span>
+                </li>
+              )}
             </ul>
 
             <div className="socials">
