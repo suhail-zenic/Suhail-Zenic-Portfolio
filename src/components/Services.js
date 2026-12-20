@@ -6,51 +6,51 @@ import { SectionHeader, reveal, addToProject, removeFromProject, useProject } fr
 const SERVICES = [
   {
     icon: FiLayout,
-    title: 'Themes & storefront UX',
+    title: 'Full-stack web apps',
     tag: 'Most popular',
     description:
-      'Online Store 2.0 builds, section libraries, PDP/PLP patterns and cart flows that match how your team actually merchandises.',
-    features: ['Custom or Dawn-based themes', 'Editor-safe sections & presets', 'Mobile-first layout', 'Accessible components', 'Markets & translations', 'Launch QA checklist'],
+      'From idea to deployed product: a React & TypeScript front end, a .NET API and a PostgreSQL database, built to grow.',
+    features: ['React & TypeScript UI', 'ASP.NET Core Web API', 'PostgreSQL + EF Core', 'Auth with JWT / OAuth', 'Responsive & accessible', 'Docker & CI/CD'],
     tone: 'lime'
   },
   {
-    icon: FiRepeat,
-    title: 'Migrations & replatforming',
+    icon: FiBox,
+    title: 'SaaS products',
     description:
-      'Moving off WooCommerce, Magento or an older theme without losing URLs, customers or the order history you still need.',
-    features: ['URL & redirect planning', 'Product, customer & order imports', '301 map + Search Console', 'Payment & tax sanity check', 'Parallel run before cutover', 'Post-launch monitoring'],
+      'Multi-tenant platforms with subscriptions and payments, where each customer’s data stays isolated and safe.',
+    features: ['Multi-tenant architecture', 'Stripe Checkout & billing', 'Tenant isolation', 'Rate limiting', 'Analytics dashboards', 'Automated tests'],
     tone: 'coral'
   },
   {
-    icon: FiBox,
-    title: 'Custom & private apps',
+    icon: FiRepeat,
+    title: 'APIs & backend',
     description:
-      'When Flow, discounts or an existing app can’t cover the edge case: tight Admin API usage, webhooks and serverless workers.',
-    features: ['Admin GraphQL reads & writes', 'Idempotent webhook handlers', 'Bulk ops for large catalogs', 'Embedded admin (App Bridge)', 'Secrets, rotation & logging', 'Docs your team can run'],
+      'Clean, documented REST and GraphQL APIs with background jobs and real-time updates that stay correct under load.',
+    features: ['REST & GraphQL design', 'Clean Architecture + CQRS', 'Background services', 'Real-time with SignalR', 'Transactional outbox', 'xUnit + Testcontainers'],
     tone: 'sky'
   },
   {
     icon: FiTruck,
-    title: 'Ops integrations',
+    title: 'Integrations & automation',
     description:
-      'Shopify talking cleanly to 3PL, ERP, subscriptions and email. Fewer CSVs, fewer “we think it synced” moments.',
-    features: ['Inventory & fulfillment sync', 'Carrier accounts & rates', 'Subscription handoffs', 'Klaviyo / ESP event hygiene', 'Fraud & payment edge cases', 'Support runbooks'],
+      'Payment gateways, shipping providers and third-party apps talking to each other through reliable webhooks.',
+    features: ['Payment gateway integration', 'Shipping provider APIs', 'Idempotent webhooks', 'Order & inventory sync', 'Workflow automation', 'Error handling & retries'],
     tone: 'sun'
   },
   {
-    icon: FiTrendingUp,
-    title: 'Speed & measurement',
+    icon: FiUsers,
+    title: 'E-commerce & Shopify',
     description:
-      'Theme-side speed work, third-party script audits and analytics that still respect consent and checkout rules.',
-    features: ['Real-device profiling', 'Script removal & defer plan', 'GA4 / pixel review', 'Search & filtering that scales', 'Image & video delivery', 'Monitoring after app changes'],
+      'Custom features and integrations on Shopify & Shopify Plus, built on the Admin REST & GraphQL APIs.',
+    features: ['Shopify Admin API apps', 'Orders, products & customers sync', 'Metafields & Shopify Flow', 'Custom storefront features', 'Third-party app integration', 'Live issue fixes'],
     tone: 'lilac'
   },
   {
-    icon: FiUsers,
-    title: 'Retainers & partner support',
+    icon: FiTrendingUp,
+    title: 'Performance & SEO',
     description:
-      'A Shopify-native developer on Slack for fixes, small features and pre-sale technical questions.',
-    features: ['Monthly hours, clear scope', 'Theme & app incident response', 'Staging → production discipline', 'Stakeholder office hours', 'Handover notes', 'Shopify roadmap grooming'],
+      'Faster pages, better Core Web Vitals and cleaner markup that search engines and real users both reward.',
+    features: ['Core Web Vitals audit', 'Front-end optimisation', 'Technical SEO', 'Accessibility (WCAG)', 'Cross-browser fixes', 'Debugging & troubleshooting'],
     tone: 'mint'
   }
 ];
@@ -62,7 +62,7 @@ const Services = () => {
     <section id="services" className="section section--tint">
       <div className="container">
         <SectionHeader eyebrow="Services" title="Pick what you need." accent="I'll handle the rest." align="center">
-          Shop my services like you would a store. <strong>Add to project</strong> drops them in your cart, and
+          Build your project like a shopping cart. <strong>Add to project</strong> drops them in your cart, and
           they&apos;re pre-filled in the contact form.
         </SectionHeader>
 

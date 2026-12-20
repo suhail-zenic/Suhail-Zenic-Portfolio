@@ -1,8 +1,8 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiArrowUpRight, FiLock } from 'react-icons/fi';
-import { FaShopify } from 'react-icons/fa';
+import { FiArrowUpRight, FiLock, FiCheck, FiExternalLink, FiCode } from 'react-icons/fi';
 import { SectionHeader, reveal, startProject } from './utils';
+import { QueueLessMock, FlowForgeMock } from './Mocks';
 
 /** Smaller shots = quicker first paint; mshots first (usually cached well), thum as backup. */
 const screenshotSources = (url) => {
@@ -59,7 +59,7 @@ const StorePreview = ({ url, accent, name, priority }) => {
     return (
       <div className="shot" ref={rootRef}>
         <div className="shot__plate" style={{ background: plate(accent) }} aria-hidden>
-          <FaShopify className="shot__fallback-icon" />
+          <FiCode className="shot__fallback-icon" />
           <span className="shot__mono">{monogram(name)}</span>
         </div>
       </div>
@@ -99,42 +99,85 @@ const StorePreview = ({ url, accent, name, priority }) => {
   );
 };
 
+const tilt = (e) => {
+  if (e.pointerType !== 'mouse') return;
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width - 0.5;
+  const y = (e.clientY - r.top) / r.height - 0.5;
+  el.style.setProperty('--ry', `${x * 8}deg`);
+  el.style.setProperty('--rx', `${-y * 8}deg`);
+};
+
+const untilt = (e) => {
+  e.currentTarget.style.setProperty('--ry', '0deg');
+  e.currentTarget.style.setProperty('--rx', '0deg');
+};
+
+/* ---------- Featured products (from the CV) ---------- */
+const PROJECTS = [
+  {
+    id: 'queueless',
+    index: '01',
+    name: 'QueueLess',
+    kind: 'Multi-tenant SaaS booking platform',
+    url: 'https://queueless-evna.onrender.com/',
+    accent: '#d4ff3a',
+    Mock: QueueLessMock,
+    stack: ['React 19', '.NET 10', 'PostgreSQL', 'Stripe', 'Docker'],
+    summary:
+      'A booking platform for salons and clinics, built with Clean Architecture + CQRS: a branded booking flow, calendar, analytics and team scheduling.',
+    metric: { value: '1 of 10', label: 'concurrent bookings succeed. Double booking is impossible at the database level.' },
+    highlights: [
+      'PostgreSQL exclusion constraint, proven by a test firing 10 concurrent requests at one slot',
+      'Stripe Checkout with idempotent webhooks',
+      'Time-zone-aware availability engine (DST, buffers, notice periods)',
+      'Email reminders via a transactional outbox',
+      'Rotating refresh tokens with reuse detection, tenant isolation and rate limiting',
+      '37 tests (xUnit + Testcontainers), Docker and CI/CD'
+    ]
+  },
+  {
+    id: 'flowforge',
+    index: '02',
+    name: 'FlowForge',
+    kind: 'Visual workflow automation platform',
+    url: 'https://flowforge-cx2t.onrender.com/',
+    accent: '#ff5a36',
+    Mock: FlowForgeMock,
+    stack: ['React 19', 'TypeScript', '.NET 10', 'SignalR', 'Docker'],
+    summary:
+      'A full-stack workflow automation tool with a drag-and-drop editor and pluggable integration nodes, like a self-built Zapier.',
+    metric: { value: 'Live', label: 'run progress streamed to the browser with SignalR, node by node.' },
+    highlights: [
+      'Workflow engine with branch-aware execution',
+      'A safe template language for passing data between nodes',
+      'Background queue that recovers interrupted runs after a restart',
+      'Outbound HTTP calls hardened against SSRF',
+      '40 automated tests, Docker and a CI/CD pipeline'
+    ]
+  }
+];
+
+/* ---------- Client work ---------- */
 export const STORES = [
   {
-    id: 'taruni',
-    name: 'Taruni',
-    url: 'https://www.taruni.in/',
-    category: 'clothing',
-    categoryLabel: 'Clothing',
-    blurb: 'Ethnic wear. Collections and checkout tuned for phones.',
-    accent: '#7c3aed'
+    id: 'natara',
+    name: 'Natara Ayurveda',
+    url: 'https://nataraayurveda.com/',
+    category: 'wellness',
+    categoryLabel: 'Health & wellness',
+    blurb: 'Third-party service integrations, API-driven custom features, performance and SEO improvements.',
+    accent: '#15803d'
   },
   {
-    id: 'malika',
-    name: 'Malika Clothing',
-    url: 'https://www.malikaclothing.qa/',
-    category: 'clothing',
-    categoryLabel: 'Clothing',
-    blurb: 'Qatar store with Arabic/English paths and tidy payments.',
-    accent: '#0d9488'
-  },
-  {
-    id: 'naaribya',
-    name: 'Naaribya by Dr Rak Nair',
-    url: 'https://www.naaribyardraknair.com/',
-    category: 'clothing',
-    categoryLabel: 'Clothing',
-    blurb: 'Fashion brand: homepage story, collections and PDP cleanup.',
-    accent: '#c2410c'
-  },
-  {
-    id: 'flyhoch',
-    name: 'Flyhoch',
-    url: 'https://www.flyhoch.com/',
-    category: 'clothing',
-    categoryLabel: 'Clothing',
-    blurb: 'Apparel with flexible sections so the team can swap promos without a dev.',
-    accent: '#2563eb'
+    id: 'biogreens',
+    name: 'BioGreens UK',
+    url: 'https://biogreens.co.uk/',
+    category: 'wellness',
+    categoryLabel: 'Health & wellness',
+    blurb: 'App and API integrations, custom features and store optimisation.',
+    accent: '#65a30d'
   },
   {
     id: 'gocs',
@@ -142,8 +185,44 @@ export const STORES = [
     url: 'https://gocs.shop/',
     category: 'food',
     categoryLabel: 'Food & drink',
-    blurb: 'Food ordering: menus, cart and fulfillment-friendly SKUs.',
+    blurb: 'Custom e-commerce front end, mobile-first responsive UI and performance optimisation.',
     accent: '#ca8a04'
+  },
+  {
+    id: 'taruni',
+    name: 'Taruni',
+    url: 'https://www.taruni.in/',
+    category: 'fashion',
+    categoryLabel: 'Fashion',
+    blurb: 'Ethnic wear. Collections and checkout tuned for phones.',
+    accent: '#7c3aed'
+  },
+  {
+    id: 'malika',
+    name: 'Malika Clothing',
+    url: 'https://www.malikaclothing.qa/',
+    category: 'fashion',
+    categoryLabel: 'Fashion',
+    blurb: 'Qatar store with Arabic/English paths and tidy payments.',
+    accent: '#0d9488'
+  },
+  {
+    id: 'naaribya',
+    name: 'Naaribya by Dr Rak Nair',
+    url: 'https://www.naaribyardraknair.com/',
+    category: 'fashion',
+    categoryLabel: 'Fashion',
+    blurb: 'Fashion brand: homepage story, collections and product page cleanup.',
+    accent: '#c2410c'
+  },
+  {
+    id: 'flyhoch',
+    name: 'Flyhoch',
+    url: 'https://www.flyhoch.com/',
+    category: 'fashion',
+    categoryLabel: 'Fashion',
+    blurb: 'Apparel with flexible sections so the team can swap promos without a developer.',
+    accent: '#2563eb'
   },
   {
     id: 'domnom',
@@ -166,26 +245,78 @@ export const STORES = [
 ];
 
 const FILTERS = [
-  { key: 'all', label: 'All stores' },
-  { key: 'clothing', label: 'Clothing' },
+  { key: 'all', label: 'All clients' },
+  { key: 'wellness', label: 'Wellness' },
+  { key: 'fashion', label: 'Fashion' },
   { key: 'food', label: 'Food & drink' },
   { key: 'home', label: 'Home decor' }
 ];
 
-const tilt = (e) => {
-  if (e.pointerType !== 'mouse') return;
-  const el = e.currentTarget;
-  const r = el.getBoundingClientRect();
-  const x = (e.clientX - r.left) / r.width - 0.5;
-  const y = (e.clientY - r.top) / r.height - 0.5;
-  el.style.setProperty('--ry', `${x * 8}deg`);
-  el.style.setProperty('--rx', `${-y * 8}deg`);
-};
+const FeaturedProject = ({ p, i }) => (
+  <motion.article
+    className={`feature glow ${i % 2 ? 'feature--flip' : ''}`}
+    style={{ '--accent': p.accent }}
+    {...reveal}
+  >
+    <a
+      href={p.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="feature__visual"
+      onPointerMove={tilt}
+      onPointerLeave={untilt}
+      aria-label={`Open the ${p.name} live demo (opens in a new tab)`}
+    >
+      <div className="browser">
+        <div className="browser__bar">
+          <span className="browser__dots" aria-hidden>
+            <i />
+            <i />
+            <i />
+          </span>
+          <span className="browser__url">
+            <FiLock aria-hidden /> {hostLabel(p.url)}
+          </span>
+        </div>
+        <div className="browser__view">
+          <p.Mock />
+        </div>
+      </div>
+      <div className="feature__metric">
+        <strong>{p.metric.value}</strong>
+        <span>{p.metric.label}</span>
+      </div>
+    </a>
 
-const untilt = (e) => {
-  e.currentTarget.style.setProperty('--ry', '0deg');
-  e.currentTarget.style.setProperty('--rx', '0deg');
-};
+    <div className="feature__body">
+      <span className="feature__index mono">
+        {p.index} <span>/ {p.kind}</span>
+      </span>
+      <h3 className="feature__title">{p.name}</h3>
+      <p className="feature__summary">{p.summary}</p>
+      <ul className="feature__list">
+        {p.highlights.map((h) => (
+          <li key={h}>
+            <FiCheck aria-hidden />
+            {h}
+          </li>
+        ))}
+      </ul>
+      <div className="feature__foot">
+        <div className="tags">
+          {p.stack.map((t) => (
+            <span key={t} className="tag">
+              {t}
+            </span>
+          ))}
+        </div>
+        <a href={p.url} target="_blank" rel="noopener noreferrer" className="btn btn--accent btn--sm">
+          Live demo <FiExternalLink />
+        </a>
+      </div>
+    </div>
+  </motion.article>
+);
 
 const Portfolio = () => {
   const [filter, setFilter] = useState('all');
@@ -194,12 +325,23 @@ const Portfolio = () => {
   return (
     <section id="portfolio" className="section">
       <div className="container">
-        <div className="section-head-row">
-          <SectionHeader eyebrow="Selected work" title="Live stores," accent="real customers">
-            Every one of these is open for business right now. Click through and try them on your phone.
+        <SectionHeader eyebrow="Selected work" title="Products I've built," accent="end to end">
+          Two full-stack products I designed, built, tested and deployed myself. Both are live. Open them and click
+          around.
+        </SectionHeader>
+
+        <div className="features">
+          {PROJECTS.map((p, i) => (
+            <FeaturedProject key={p.id} p={p} i={i} />
+          ))}
+        </div>
+
+        <div className="section-head-row clients-head">
+          <SectionHeader eyebrow="Client work" title="Live stores," accent="real customers">
+            Integrations, custom features and performance work for brands. Every one is open for business right now.
           </SectionHeader>
 
-          <div className="chips" role="group" aria-label="Filter stores">
+          <div className="chips" role="group" aria-label="Filter client work">
             {FILTERS.map((f) => (
               <button
                 key={f.key}
@@ -226,7 +368,7 @@ const Portfolio = () => {
                 href={store.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`work glow ${idx === 0 && filter === 'all' ? 'work--wide' : ''}`}
+                className="work glow"
                 style={{ '--accent': store.accent }}
                 onPointerMove={tilt}
                 onPointerLeave={untilt}
@@ -270,9 +412,9 @@ const Portfolio = () => {
         <motion.div className="banner" {...reveal}>
           <div>
             <h3>
-              Want your store <em className="serif-accent">here</em> next?
+              Got something to <em className="serif-accent">build?</em>
             </h3>
-            <p>Tell me what is broken or missing and when you need it. I&apos;ll tell you honestly if I&apos;m the right fit.</p>
+            <p>A web app, an API, an integration that keeps breaking. Tell me about it and I&apos;ll reply personally.</p>
           </div>
           <button type="button" className="btn btn--accent btn--lg" onClick={() => startProject()}>
             Start a conversation <FiArrowUpRight />

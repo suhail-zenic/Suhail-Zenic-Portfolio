@@ -8,25 +8,25 @@ const STEPS = [
     icon: FiMessageCircle,
     title: 'Say hello',
     time: 'First email',
-    text: 'Send your store URL and what’s on fire. I reply personally and tell you up front how soon I can start.'
+    text: 'Tell me what you want to build or what’s broken. I reply personally and tell you up front how soon I can start.'
   },
   {
     icon: FiClipboard,
-    title: 'Clear scope',
+    title: 'Clear plan',
     time: 'Before any code',
-    text: 'You get a plain-English plan: what goes in Liquid, what needs an app, plus timeline and cost before any work starts.'
+    text: 'You get a plain-English plan: architecture, the stack, milestones, timeline and cost, agreed before work starts.'
   },
   {
     icon: FiCode,
-    title: 'Build in staging',
+    title: 'Build & test',
     time: 'During the build',
-    text: 'I work on a duplicate theme or dev store, so your live sales are never at risk. You preview everything.'
+    text: 'Small, reviewable releases on a staging environment, covered by automated tests. You see progress every week.'
   },
   {
     icon: FiSend,
-    title: 'Launch & care',
+    title: 'Ship & support',
     time: 'After launch',
-    text: 'Calm launch, a monitoring window afterwards and handover notes so your team feels at home.'
+    text: 'Deployed with Docker and CI/CD, monitored after go-live, and handed over with docs your team can run.'
   }
 ];
 

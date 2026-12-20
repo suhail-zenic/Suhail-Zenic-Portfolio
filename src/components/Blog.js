@@ -5,67 +5,61 @@ import { SectionHeader, startProject } from './utils';
 const POSTS = [
   {
     id: 1,
-    title: 'When a metafield should be a metaobject',
+    title: 'Making double booking impossible',
     excerpt:
-      'A rule of thumb for merchandising data that’s reused across PDP, PLP and cart, and how to keep the editor experience sane.',
-    category: 'Platform',
-    date: 'Jan 8, 2026',
-    readTime: '6 min',
-    tags: ['Metafields', 'Metaobjects', 'Editor UX']
+      'Why app-level checks lose races, and how a PostgreSQL exclusion constraint plus a 10-request concurrency test made QueueLess bulletproof.',
+    category: 'Backend',
+    readTime: '8 min',
+    tags: ['PostgreSQL', 'Concurrency', 'Testing']
   },
   {
     id: 2,
-    title: 'Cart.js is not a trash can',
+    title: 'Stripe webhooks that run exactly once',
     excerpt:
-      'Why stacking third-party cart drawers breaks discounts, and how I sequence subscription apps, free gifts and Shopify Functions.',
-    category: 'Themes',
-    date: 'Dec 18, 2025',
+      'Signature checks, idempotency keys and storing event IDs, so a retried webhook never charges, emails or fulfils twice.',
+    category: 'Integrations',
     readTime: '7 min',
-    tags: ['Cart', 'Subscriptions', 'Apps']
+    tags: ['Stripe', 'Webhooks', '.NET']
   },
   {
     id: 3,
-    title: '301 maps that survive migrations',
+    title: 'Rotating refresh tokens with reuse detection',
     excerpt:
-      'What I export before DNS flips, how I test redirects with real query strings, and the Search Console checks I run after go-live.',
-    category: 'Ops',
-    date: 'Dec 2, 2025',
-    readTime: '8 min',
-    tags: ['Migration', 'SEO', 'Redirects']
+      'A practical JWT setup for SPAs: short-lived access tokens, rotating refresh tokens, and revoking a whole session when a stolen one is replayed.',
+    category: 'Security',
+    readTime: '9 min',
+    tags: ['JWT', 'Auth', 'ASP.NET Core']
   },
   {
     id: 4,
-    title: 'Webhook retries that don’t double-charge',
+    title: 'The transactional outbox, explained simply',
     excerpt:
-      'Idempotency keys, HMAC verification and the boring logging that keeps Ops calm when Shopify replays orders/updated at 2 a.m.',
-    category: 'Apps',
-    date: 'Nov 20, 2025',
-    readTime: '9 min',
-    tags: ['Webhooks', 'Node', 'Reliability']
+      'How to send booking reminders without ever losing one or sending one for a booking that rolled back.',
+    category: 'Architecture',
+    readTime: '6 min',
+    tags: ['Outbox', 'Background Services', 'Reliability']
   },
   {
     id: 5,
-    title: 'Removing scripts without breaking pixels',
+    title: 'Workflow runs that survive a restart',
     excerpt:
-      'A practical pass for legacy scripts, consent banners and tag managers, measured on hardware your customers actually use.',
-    category: 'Themes',
-    date: 'Nov 6, 2025',
-    readTime: '6 min',
-    tags: ['Performance', 'Pixels', 'Privacy']
+      'Designing FlowForge’s background queue so interrupted runs resume cleanly, with live progress streamed over SignalR.',
+    category: 'Architecture',
+    readTime: '10 min',
+    tags: ['SignalR', 'Queues', 'Workflows']
   },
   {
     id: 6,
-    title: 'B2B catalogs: what to lock first',
+    title: 'Hardening outbound HTTP against SSRF',
     excerpt:
-      'Company locations vs. tags, how price lists interact with retail promos, and the Liquid guards that keep wholesale and retail apart.',
-    category: 'Platform',
-    date: 'Oct 22, 2025',
-    readTime: '10 min',
-    tags: ['B2B', 'Plus', 'Liquid']
+      'When users can configure URLs your server calls, here’s how to stop them reaching localhost, cloud metadata and private networks.',
+    category: 'Security',
+    readTime: '7 min',
+    tags: ['Security', 'HTTP', '.NET']
   }
 ];
 
-const CATEGORIES = ['All', 'Themes', 'Platform', 'Apps', 'Ops'];
+const CATEGORIES = ['All', 'Backend', 'Architecture', 'Security', 'Integrations'];
 
 const Blog = () => {
   const [cat, setCat] = useState('All');
@@ -76,7 +70,7 @@ const Blog = () => {
       <div className="container">
         <div className="section-head-row">
           <SectionHeader eyebrow="Field notes" title="Things I've" accent="learned the hard way">
-            Short write-ups I share with clients. Full posts are on the way.
+            Lessons from building QueueLess, FlowForge and client integrations. Full posts are on the way.
           </SectionHeader>
           <div className="chips" role="group" aria-label="Filter notes">
             {CATEGORIES.map((c) => (
@@ -109,7 +103,6 @@ const Blog = () => {
                 <div className="note__body">
                   <div className="note__meta mono">
                     <span className="note__cat">{p.category}</span>
-                    <span>{p.date}</span>
                     <span>{p.readTime} read</span>
                   </div>
                   <h3>{p.title}</h3>
@@ -128,7 +121,7 @@ const Blog = () => {
         </motion.ul>
 
         <p className="notes__cta">
-          Want these as a monthly Shopify digest?{' '}
+          Want these when they&apos;re published?{' '}
           <button type="button" className="link-btn" onClick={() => startProject('Newsletter: count me in')}>
             Let me know →
           </button>

@@ -167,8 +167,7 @@ const Reviews = () => {
                 </span>
                 <h3>No reviews yet</h3>
                 <p>
-                  Worked with me on your Shopify store? I&apos;d be grateful if you&apos;d be the first to share how it
-                  went.
+                  Worked with me on a project? I&apos;d be grateful if you&apos;d be the first to share how it went.
                 </p>
               </motion.div>
             )}
@@ -265,9 +264,9 @@ const Reviews = () => {
                   </label>
                   <label className="field">
                     <span>
-                      Store URL <em>(optional)</em>
+                      Website <em>(optional)</em>
                     </span>
-                    <input name="store" value={form.store} onChange={onChange} maxLength={120} placeholder="yourstore.com" />
+                    <input name="store" value={form.store} onChange={onChange} maxLength={120} placeholder="company.com" />
                   </label>
                 </div>
 

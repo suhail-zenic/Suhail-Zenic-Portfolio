@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 
 const TEXT =
-  "Most Shopify stores don't have a traffic problem. They have a *slow, cluttered, hard-to-edit* store problem. I fix that with clean Liquid, fewer apps and sections your team can actually use.";
+  "Good software isn't just the screen you see. It's the *double booking that can't happen,* the webhook that runs exactly once, and the job that survives a restart. I build both halves: front ends people enjoy and back ends that hold up.";
 
 const WORDS = TEXT.split(' ');
 

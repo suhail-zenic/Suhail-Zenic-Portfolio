@@ -1,18 +1,20 @@
 import React from 'react';
 
 const WORDS = [
-  'Liquid',
-  'Online Store 2.0',
-  'Shopify Plus',
-  'Storefront API',
-  'Admin GraphQL',
-  'Metaobjects',
-  'Checkout Extensibility',
-  'Shopify Functions',
-  'Markets',
-  'B2B',
+  'React 19',
+  'TypeScript',
+  '.NET 10',
+  'ASP.NET Core',
+  'C#',
+  'PostgreSQL',
+  'SignalR',
+  'REST & GraphQL',
+  'Stripe',
+  'Docker',
+  'CI/CD',
+  'Shopify Admin API',
   'Webhooks',
-  'Core Web Vitals'
+  'Clean Architecture'
 ];
 
 const Row = ({ hidden }) => (
@@ -27,7 +29,7 @@ const Row = ({ hidden }) => (
 );
 
 const Marquee = () => (
-  <div className="marquee" aria-label="Shopify technologies I work with">
+  <div className="marquee" aria-label="Technologies I work with">
     <div className="marquee__track">
       <Row />
       <Row hidden />

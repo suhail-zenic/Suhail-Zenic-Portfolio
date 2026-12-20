@@ -7,6 +7,7 @@ import Marquee from './components/Marquee';
 import Manifesto from './components/Manifesto';
 import About from './components/About';
 import Skills from './components/Skills';
+import Experience from './components/Experience';
 import Portfolio from './components/Portfolio';
 import Services from './components/Services';
 import Process from './components/Process';
@@ -61,6 +62,7 @@ function App() {
         <Manifesto />
         <About />
         <Skills />
+        <Experience />
         <Portfolio />
         <Services />
         <Process />

@@ -1,24 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiArrowRight, FiShoppingBag, FiMonitor, FiSmartphone, FiRefreshCw, FiCheck, FiPlus } from 'react-icons/fi';
-import { FaShopify } from 'react-icons/fa';
+import { FiArrowRight, FiDownload, FiZap, FiPlay, FiRotateCcw, FiCheck, FiX, FiCode } from 'react-icons/fi';
 import { scrollToId, startProject } from './utils';
 
-const PRESETS = [
-  { key: 'volt', label: 'Volt', bg: '#101209', surface: '#1b1e14', text: '#f3f1ea', accent: '#d4ff3a', accentInk: '#141a00' },
-  { key: 'blush', label: 'Blush', bg: '#fbeee8', surface: '#ffffff', text: '#2a1712', accent: '#ff5a36', accentInk: '#ffffff' },
-  { key: 'ocean', label: 'Ocean', bg: '#e8f0fb', surface: '#ffffff', text: '#0c1a2b', accent: '#2563eb', accentInk: '#ffffff' },
-  { key: 'sand', label: 'Forest', bg: '#f3ead8', surface: '#fffaf0', text: '#2b2418', accent: '#0f3d2e', accentInk: '#e9f5c9' }
-];
-
-const HEADLINES = ['New season. New drop.', 'Made to be worn every day.', 'Small batch. Big love.'];
-
-const PRODUCTS = [
-  { name: 'Linen overshirt', price: '$68', shape: 'a' },
-  { name: 'Canvas tote', price: '$24', shape: 'b' },
-  { name: 'Clay mug', price: '$18', shape: 'c' },
-  { name: 'Silk scarf', price: '$42', shape: 'd' }
-];
+export const CV_URL = '/Suhail_Majeed_CV.pdf';
 
 const ease = [0.22, 1, 0.36, 1];
 
@@ -42,244 +27,242 @@ const Word = ({ children, delay, className }) => (
   </span>
 );
 
-const ThemeEditor = () => {
-  const [preset, setPreset] = useState(0);
-  const [headline, setHeadline] = useState(0);
-  const [device, setDevice] = useState('desktop');
-  const [cart, setCart] = useState(0);
-  const [toast, setToast] = useState(null);
-  const [saved, setSaved] = useState(true);
-  const [touched, setTouched] = useState(false);
-  const toastTimer = useRef();
-  const saveTimer = useRef();
-
-  const markChanged = () => {
-    setTouched(true);
-    setSaved(false);
-    clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => setSaved(true), 1100);
-  };
-
-  const sell = useCallback((product) => {
-    setCart((c) => c + 1);
-    setToast({ id: Date.now(), product });
-    clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(null), 2600);
+/** Small helper so every demo can schedule timers and clean them up. */
+const useTimers = () => {
+  const timers = useRef([]);
+  const clear = useCallback(() => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
   }, []);
+  const later = useCallback((fn, ms) => {
+    timers.current.push(setTimeout(fn, ms));
+  }, []);
+  useEffect(() => clear, [clear]);
+  return { later, clear };
+};
 
-  // Until the visitor touches anything, the demo plays itself.
+/* ---------- Demo 1: QueueLess race test ---------- */
+const SLOTS = ['09:30', '10:00', '10:30', '11:00'];
+const TARGET = '10:30';
+
+const RaceTest = ({ autoRun, onTouch }) => {
+  const { later, clear } = useTimers();
+  const [phase, setPhase] = useState('idle'); // idle | running | done
+  const [logs, setLogs] = useState([]);
+
+  const fire = useCallback(() => {
+    clear();
+    setLogs([]);
+    setPhase('running');
+    const winner = Math.floor(Math.random() * 10);
+    const order = Array.from({ length: 10 }, (_, i) => i).sort(() => Math.random() - 0.5);
+    order.forEach((req, i) => {
+      later(() => {
+        setLogs((l) => [...l, { id: req + 1, ok: req === winner }]);
+      }, 160 + i * 120);
+    });
+    later(() => setPhase('done'), 160 + 10 * 120 + 200);
+  }, [clear, later]);
+
+  useEffect(() => {
+    if (!autoRun) return undefined;
+    const t = setTimeout(fire, 700);
+    return () => clearTimeout(t);
+  }, [autoRun, fire]);
+
+  const booked = phase === 'done';
+
+  return (
+    <div className="lab__pane">
+      <div className="lab__head">
+        <span className="lab__method">POST</span>
+        <span className="mono">/api/tenants/glow-salon/bookings</span>
+      </div>
+
+      <div className="slots">
+        {SLOTS.map((s) => (
+          <span key={s} className={`slot ${s === TARGET ? 'slot--target' : ''} ${s === TARGET && booked ? 'is-booked' : ''}`}>
+            <b>{s}</b>
+            <small>{s === TARGET ? (booked ? 'Booked ✓' : '10 clients want this') : 'Free'}</small>
+          </span>
+        ))}
+      </div>
+
+      <div className="logs" aria-live="polite">
+        {logs.length === 0 && <span className="logs__empty">Waiting for requests…</span>}
+        <AnimatePresence initial={false}>
+          {logs.map((l) => (
+            <motion.div
+              key={l.id}
+              className={`log ${l.ok ? 'log--ok' : 'log--err'}`}
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.25 }}
+            >
+              <span className="log__icon">{l.ok ? <FiCheck /> : <FiX />}</span>
+              <span className="log__req">req #{String(l.id).padStart(2, '0')}</span>
+              <span className="log__status">{l.ok ? '201 Created' : '409 Conflict'}</span>
+              <span className="log__note">{l.ok ? 'slot reserved' : 'exclusion constraint'}</span>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </div>
+
+      <div className="lab__foot">
+        <span className="lab__result">
+          {phase === 'done' ? (
+            <>
+              <b>1</b> succeeded · <b>9</b> rejected by PostgreSQL
+            </>
+          ) : phase === 'running' ? (
+            'Firing 10 concurrent requests…'
+          ) : (
+            'Can two people book the same slot?'
+          )}
+        </span>
+        <button
+          type="button"
+          className="lab__btn"
+          disabled={phase === 'running'}
+          onClick={() => {
+            onTouch();
+            fire();
+          }}
+        >
+          {phase === 'done' ? <FiRotateCcw /> : <FiZap />} {phase === 'done' ? 'Run again' : 'Fire 10 requests'}
+        </button>
+      </div>
+    </div>
+  );
+};
+
+/* ---------- Demo 2: FlowForge workflow run ---------- */
+const NODES = [
+  { type: 'Trigger', label: 'Stripe webhook received' },
+  { type: 'Code', label: 'Verify signature & dedupe' },
+  { type: 'Branch', label: 'Amount > $100?', extra: 'true →' },
+  { type: 'HTTP', label: 'Notify team on Slack' },
+  { type: 'Email', label: 'Send receipt to customer' }
+];
+
+const FlowRun = ({ autoRun, onTouch }) => {
+  const { later, clear } = useTimers();
+  const [step, setStep] = useState(-1); // index of running node; NODES.length = finished
+  const [runId, setRunId] = useState(2041);
+
+  const run = useCallback(() => {
+    clear();
+    setStep(0);
+    setRunId((r) => r + 1);
+    NODES.forEach((_, i) => later(() => setStep(i + 1), 520 * (i + 1)));
+  }, [clear, later]);
+
+  useEffect(() => {
+    if (!autoRun) return undefined;
+    const t = setTimeout(run, 600);
+    return () => clearTimeout(t);
+  }, [autoRun, run]);
+
+  const finished = step >= NODES.length;
+  const running = step >= 0 && !finished;
+
+  return (
+    <div className="lab__pane">
+      <div className="lab__head">
+        <span className="lab__method lab__method--live">LIVE</span>
+        <span className="mono">SignalR · /hubs/runs · run #{runId}</span>
+      </div>
+
+      <ol className="flow">
+        {NODES.map((n, i) => {
+          const state = step > i ? 'done' : step === i ? 'running' : 'idle';
+          return (
+            <li key={n.label} className={`flow__node is-${state}`}>
+              <span className="flow__dot" aria-hidden>
+                {state === 'done' ? <FiCheck /> : null}
+              </span>
+              <span className="flow__type mono">{n.type}</span>
+              <span className="flow__label">{n.label}</span>
+              {n.extra && state === 'done' && <span className="flow__extra mono">{n.extra}</span>}
+            </li>
+          );
+        })}
+      </ol>
+
+      <div className="lab__foot">
+        <span className="lab__result">
+          {finished ? (
+            <>
+              Run completed in <b>2.6s</b> · survives restarts
+            </>
+          ) : running ? (
+            'Streaming node progress…'
+          ) : (
+            'A workflow engine you can watch.'
+          )}
+        </span>
+        <button
+          type="button"
+          className="lab__btn"
+          disabled={running}
+          onClick={() => {
+            onTouch();
+            run();
+          }}
+        >
+          {finished ? <FiRotateCcw /> : <FiPlay />} {finished ? 'Run again' : 'Run workflow'}
+        </button>
+      </div>
+    </div>
+  );
+};
+
+const TABS = [
+  { key: 'race', app: 'queueless', file: 'race-test', Comp: RaceTest },
+  { key: 'flow', app: 'flowforge', file: 'live-run', Comp: FlowRun }
+];
+
+const Lab = () => {
+  const [tab, setTab] = useState(0);
+  const [touched, setTouched] = useState(false);
+
   useEffect(() => {
     if (touched) return undefined;
-    const t = setInterval(() => {
-      setPreset((p) => (p + 1) % PRESETS.length);
-      setHeadline((h) => (h + 1) % HEADLINES.length);
-    }, 3600);
+    const t = setInterval(() => setTab((i) => (i + 1) % TABS.length), 7000);
     return () => clearInterval(t);
   }, [touched]);
 
-  useEffect(() => {
-    if (touched) return undefined;
-    const t = setInterval(() => sell(PRODUCTS[Math.floor(Math.random() * PRODUCTS.length)].name), 5200);
-    return () => clearInterval(t);
-  }, [touched, sell]);
-
-  useEffect(
-    () => () => {
-      clearTimeout(toastTimer.current);
-      clearTimeout(saveTimer.current);
-    },
-    []
-  );
-
-  const p = PRESETS[preset];
-  const vars = {
-    '--s-bg': p.bg,
-    '--s-surface': p.surface,
-    '--s-text': p.text,
-    '--s-accent': p.accent,
-    '--s-accent-ink': p.accentInk
-  };
-  const shown = device === 'mobile' ? PRODUCTS : PRODUCTS.slice(0, 3);
+  const Active = TABS[tab].Comp;
 
   return (
-    <div className="editor">
-      <div className="editor__top">
+    <div className="lab">
+      <div className="lab__top">
         <span className="browser__dots" aria-hidden>
           <i />
           <i />
           <i />
         </span>
-        <span className="editor__title">
-          <FaShopify aria-hidden /> Customize <span className="editor__sep">/</span> atelier
-        </span>
-        <span className={`editor__save ${saved ? 'is-saved' : ''}`} aria-live="polite">
-          {saved ? (
-            <>
-              <FiCheck aria-hidden /> Saved
-            </>
-          ) : (
-            'Saving…'
-          )}
-        </span>
-      </div>
-
-      <div className="editor__body">
-        <div className="editor__side">
-          <div>
-            <p className="editor__label">Colour scheme</p>
-            <div className="swatches" role="radiogroup" aria-label="Colour scheme">
-              {PRESETS.map((s, i) => (
-                <button
-                  key={s.key}
-                  type="button"
-                  role="radio"
-                  aria-checked={preset === i}
-                  aria-label={s.label}
-                  title={s.label}
-                  className={`swatch ${preset === i ? 'is-active' : ''}`}
-                  style={{ '--sw-bg': s.bg, '--sw-accent': s.accent }}
-                  onClick={() => {
-                    setPreset(i);
-                    markChanged();
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <p className="editor__label">Heading</p>
+        <div className="lab__tabs" role="tablist" aria-label="Live demos">
+          {TABS.map((t, i) => (
             <button
+              key={t.key}
               type="button"
-              className="editor__btn"
+              role="tab"
+              aria-selected={tab === i}
+              className={`lab__tab ${tab === i ? 'is-active' : ''}`}
               onClick={() => {
-                setHeadline((h) => (h + 1) % HEADLINES.length);
-                markChanged();
+                setTab(i);
+                setTouched(true);
               }}
             >
-              <FiRefreshCw aria-hidden /> Rewrite
+              <span>{t.app}</span>
+              <span className="lab__tab-file">/{t.file}</span>
             </button>
-          </div>
-
-          <div>
-            <p className="editor__label">Preview</p>
-            <div className="seg" role="group" aria-label="Preview device">
-              <button
-                type="button"
-                aria-pressed={device === 'desktop'}
-                aria-label="Desktop preview"
-                className={device === 'desktop' ? 'is-active' : ''}
-                onClick={() => {
-                  setDevice('desktop');
-                  setTouched(true);
-                }}
-              >
-                <FiMonitor />
-              </button>
-              <button
-                type="button"
-                aria-pressed={device === 'mobile'}
-                aria-label="Mobile preview"
-                className={device === 'mobile' ? 'is-active' : ''}
-                onClick={() => {
-                  setDevice('mobile');
-                  setTouched(true);
-                }}
-              >
-                <FiSmartphone />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="editor__preview">
-          <div className={`shop shop--${device}`} style={vars}>
-            <div className="shop__nav">
-              <span className="shop__logo">atelier</span>
-              <span className="shop__links">Shop · Journal · About</span>
-              <span className="shop__cart">
-                <FiShoppingBag aria-hidden />
-                <AnimatePresence initial={false}>
-                  {cart > 0 && (
-                    <motion.b
-                      key={cart}
-                      initial={{ scale: 0.4 }}
-                      animate={{ scale: 1 }}
-                      transition={{ type: 'spring', stiffness: 500, damping: 18 }}
-                    >
-                      {cart > 99 ? '99+' : cart}
-                    </motion.b>
-                  )}
-                </AnimatePresence>
-                <span className="sr-only">{cart} items in cart</span>
-              </span>
-            </div>
-
-            <div className="shop__hero">
-              <div>
-                <span className="shop__kicker">Spring edit</span>
-                <motion.h4
-                  key={headline}
-                  initial={{ opacity: 0.2, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4 }}
-                >
-                  {HEADLINES[headline]}
-                </motion.h4>
-                <span className="shop__btn">Shop now</span>
-              </div>
-              <div className="shop__art" aria-hidden />
-            </div>
-
-            <div className="shop__grid">
-              {shown.map((prod) => (
-                <div key={prod.name} className="shop__card">
-                  <div className={`shop__img shop__img--${prod.shape}`} aria-hidden />
-                  <div className="shop__row">
-                    <span>
-                      {prod.name}
-                      <small>{prod.price}</small>
-                    </span>
-                    <button
-                      type="button"
-                      className="shop__add"
-                      aria-label={`Add ${prod.name} to cart`}
-                      onClick={() => {
-                        setTouched(true);
-                        sell(prod.name);
-                      }}
-                    >
-                      <FiPlus />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          ))}
         </div>
       </div>
-
-      <div className="toast-wrap" aria-live="polite">
-        <AnimatePresence>
-          {toast && (
-            <motion.div
-              key={toast.id}
-              className="toast"
-              initial={{ opacity: 0, y: 14, scale: 0.94 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -10, scale: 0.96 }}
-              transition={{ duration: 0.35, ease }}
-            >
-              <span className="toast__icon">
-                <FiShoppingBag />
-              </span>
-              <span>
-                <strong>Ka-ching! New order</strong>
-                <small>{toast.product} · just now</small>
-              </span>
-            </motion.div>
-          )}
-        </AnimatePresence>
+      <div className="lab__body">
+        <Active key={TABS[tab].key} autoRun onTouch={() => setTouched(true)} />
       </div>
     </div>
   );
@@ -305,16 +288,16 @@ const Hero = () => {
       <div className="container hero__grid">
         <div className="hero__copy">
           <motion.span className="pill pill--status" {...fade(0)}>
-            <span className="pulse-dot" /> Freelance Shopify developer
-            <span className="pill__extra"> · Available for projects</span>
+            <span className="pulse-dot" /> Full Stack Developer
+            <span className="pill__extra"> · Kochi, India · Open to work</span>
           </motion.span>
 
           <h1 className="hero__title">
-            <Word delay={0.1}>I</Word> <Word delay={0.16}>build</Word> <Word delay={0.22}>Shopify</Word>{' '}
-            <Word delay={0.28}>stores</Word> <Word delay={0.34}>people</Word>{' '}
+            <Word delay={0.1}>I</Word> <Word delay={0.16}>build</Word> <Word delay={0.22}>software</Word>{' '}
+            <Word delay={0.28}>that</Word> <Word delay={0.34}>works</Word>{' '}
             <span className="hero__love">
               <Word delay={0.42} className="serif-accent">
-                love
+                front
               </Word>
               <svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden>
                 <motion.path
@@ -325,36 +308,41 @@ const Hero = () => {
                 />
               </svg>
             </span>{' '}
-            <Word delay={0.5}>to</Word> <Word delay={0.56}>buy</Word> <Word delay={0.62}>from.</Word>
+            <Word delay={0.5}>to</Word> <Word delay={0.56} className="serif-accent hero__back">
+              back.
+            </Word>
           </h1>
 
           <motion.p className="hero__lede" {...fade(0.5)}>
-            Hi, I&apos;m <strong>Suhail Majeed</strong>, an independent Shopify developer. I design and ship Online
-            Store 2.0 themes, custom apps, migrations and the integrations your team relies on every day, so your
-            store feels fast, looks sharp and just works.
+            Hi, I&apos;m <strong>Suhail Majeed</strong>, a Full Stack Developer with 3+ years of experience. I build
+            React &amp; TypeScript front ends, secure <strong>.NET</strong> back ends on PostgreSQL, multi-tenant SaaS
+            with Stripe, and the APIs, webhooks and integrations that hold it all together.
           </motion.p>
 
           <motion.div className="hero__ctas" {...fade(0.6)}>
             <button type="button" className="btn btn--accent btn--lg" onClick={() => startProject()}>
-              Start a project <FiArrowRight />
+              Hire me <FiArrowRight />
             </button>
-            <button type="button" className="btn btn--ghost btn--lg" onClick={() => scrollToId('#portfolio')}>
-              See live stores
+            <a className="btn btn--ghost btn--lg" href={CV_URL} target="_blank" rel="noopener noreferrer">
+              <FiDownload /> Download CV
+            </a>
+            <button type="button" className="btn btn--text btn--lg" onClick={() => scrollToId('#portfolio')}>
+              See projects
             </button>
           </motion.div>
 
           <motion.ul className="hero__proof" {...fade(0.7)}>
             <li>
-              <strong>28+</strong>
-              <span>stores launched</span>
+              <strong>3+ yrs</strong>
+              <span>building for the web</span>
             </li>
             <li>
-              <strong>18</strong>
-              <span>merchants &amp; agencies</span>
+              <strong>50+</strong>
+              <span>client stores integrated</span>
             </li>
             <li>
-              <strong>4+ yrs</strong>
-              <span>Shopify only</span>
+              <strong>77</strong>
+              <span>automated tests shipped</span>
             </li>
           </motion.ul>
         </div>
@@ -372,20 +360,20 @@ const Hero = () => {
               </defs>
               <text>
                 <textPath href="#badge-circle" textLength="236">
-                  SHOPIFY EXPERT • OPEN FOR PROJECTS •
+                  FULL STACK DEVELOPER • OPEN TO WORK •
                 </textPath>
               </text>
             </svg>
-            <FaShopify className="spinner-badge__icon" />
+            <FiCode className="spinner-badge__icon" />
           </div>
 
-          <ThemeEditor />
+          <Lab />
 
           <p className="hero__hint mono">
             <span className="hero__hint-arrow" aria-hidden>
               ↑
             </span>
-            Go on, customise it. Your team gets an editor this easy.
+            Click around. Real patterns from my own projects.
           </p>
         </motion.div>
       </div>

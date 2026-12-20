@@ -5,11 +5,11 @@ import { scrollToId } from './utils';
 
 const NAV_ITEMS = [
   { name: 'About', href: '#about' },
-  { name: 'Work', href: '#portfolio' },
+  { name: 'Stack', href: '#skills' },
+  { name: 'Experience', href: '#experience' },
+  { name: 'Projects', href: '#portfolio' },
   { name: 'Services', href: '#services' },
-  { name: 'Process', href: '#process' },
-  { name: 'Reviews', href: '#reviews' },
-  { name: 'Notes', href: '#blog' }
+  { name: 'Reviews', href: '#reviews' }
 ];
 
 const Navbar = ({ darkMode, toggleDarkMode }) => {

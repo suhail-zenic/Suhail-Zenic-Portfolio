@@ -8,12 +8,13 @@ const EMAIL = 'suhail.codes99@gmail.com';
 const PHONE = '+917736132338';
 
 const BASE_TOPICS = [
-  'Themes & storefront UX',
-  'Migrations & replatforming',
-  'Custom & private apps',
-  'Ops integrations',
-  'Speed & measurement',
-  'Retainers & partner support',
+  'Full-stack web apps',
+  'SaaS products',
+  'APIs & backend',
+  'Integrations & automation',
+  'E-commerce & Shopify',
+  'Performance & SEO',
+  'A full-time role',
   'Something else'
 ];
 
@@ -66,13 +67,13 @@ const Contact = () => {
 
   const onSubmit = (e) => {
     e.preventDefault();
-    const subject = `Shopify project${picked.length ? `: ${picked.join(', ')}` : ''} (from ${form.name})`;
+    const subject = `Project enquiry${picked.length ? `: ${picked.join(', ')}` : ''} (from ${form.name})`;
     const body = [
       `Hi Suhail,`,
       ``,
       form.message,
       ``,
-      `Store: ${form.store || 'n/a'}`,
+      `Company / website: ${form.store || 'n/a'}`,
       `Interested in: ${picked.join(', ') || 'n/a'}`,
       ``,
       `${form.name}`,
@@ -102,11 +103,11 @@ const Contact = () => {
           <div className="contact__intro">
             <span className="eyebrow eyebrow--light">Contact</span>
             <h2>
-              Let&apos;s make your store <em className="serif-accent">easier to love.</em>
+              Let&apos;s build something <em className="serif-accent">that just works.</em>
             </h2>
             <p>
-              A store link, your role and what&apos;s on fire is plenty for a first reply. For bugs, add the steps to
-              reproduce and whether it happens on Dawn or a custom theme.
+              Freelance project, contract or full-time role, I&apos;d love to hear about it. A few lines on what you&apos;re
+              building, your stack and your timeline is plenty for a first reply.
             </p>
 
             <ul className="contact__lines">
@@ -127,7 +128,7 @@ const Contact = () => {
               </li>
               <li>
                 <FiGlobe aria-hidden />
-                <span>Remote, working with merchants worldwide</span>
+                <span>Kochi, Kerala, India · open to remote work worldwide</span>
               </li>
               {localTime && (
                 <li>
@@ -188,9 +189,9 @@ const Contact = () => {
 
             <label className="field">
               <span>
-                Store URL <em>(optional)</em>
+                Company or website <em>(optional)</em>
               </span>
-              <input name="store" value={form.store} onChange={onChange} placeholder="yourstore.myshopify.com" />
+              <input name="store" value={form.store} onChange={onChange} placeholder="company.com" />
             </label>
 
             <label className="field">
@@ -201,7 +202,7 @@ const Contact = () => {
                 value={form.message}
                 onChange={onChange}
                 required
-                placeholder="What you've tried, your Shopify plan and any deadline"
+                placeholder="What you're building, your current stack and any deadline"
               />
             </label>
 

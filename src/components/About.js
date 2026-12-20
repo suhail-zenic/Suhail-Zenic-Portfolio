@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useInView, animate } from 'framer-motion';
-import { FiCheck, FiLayout, FiDatabase, FiZap } from 'react-icons/fi';
+import { FiCheck, FiLayout, FiServer, FiShuffle } from 'react-icons/fi';
 import { SectionHeader, reveal, startProject } from './utils';
 
 const Counter = ({ to, suffix = '' }) => {
@@ -27,45 +27,45 @@ const Counter = ({ to, suffix = '' }) => {
 };
 
 const STATS = [
-  { to: 28, suffix: '+', label: 'Shopify launches & relaunches' },
-  { to: 40, suffix: '+', label: 'Theme & checkout tickets shipped' },
-  { to: 18, suffix: '+', label: 'Merchants & partners, direct' },
-  { to: 4, suffix: '+', label: 'Years focused only on Shopify' }
+  { to: 3, suffix: '+', label: 'Years building web apps & APIs' },
+  { to: 50, suffix: '+', label: 'Client stores integrated' },
+  { to: 77, suffix: '', label: 'Automated tests in my SaaS projects' },
+  { to: 2, suffix: '', label: 'Full-stack products live in production' }
 ];
 
 const CARES = [
-  'Online Store 2.0 themes & section architecture',
-  'Custom apps when off-the-shelf is not enough',
-  'Metafields, metaobjects & clean content models',
-  'Migrations, 3PL, subscriptions & the messy middle',
-  'Real Core Web Vitals work, not checkbox SEO'
+  'Correctness enforced by the database, not by hope',
+  'Clean Architecture & CQRS that stays readable',
+  'Idempotent webhooks and a transactional outbox',
+  'Secure auth: rotating refresh tokens, tenant isolation',
+  'Tests, Docker and CI/CD from day one'
 ];
 
 const FOCUS = [
   {
     icon: FiLayout,
-    title: 'Themes & storefront',
-    text: 'Dawn-based or fully custom OS 2.0, with sections your team can reuse without breaking layout.',
-    tags: ['PDP / PLP / cart', 'Editor-friendly']
+    title: 'Frontend',
+    text: 'Responsive, accessible React & TypeScript apps and dashboards, built from Figma into reusable components.',
+    tags: ['React 19', 'TypeScript', 'Tailwind']
   },
   {
-    icon: FiDatabase,
-    title: 'Shopify platform',
-    text: 'Markets, B2B, bundles, subscriptions and the quiet data work that keeps orders moving.',
-    tags: ['Metafields', 'Automation']
+    icon: FiServer,
+    title: 'Backend',
+    text: 'ASP.NET Core Web APIs in C# on PostgreSQL, with JWT / OAuth, background services and real-time SignalR.',
+    tags: ['.NET 10', 'EF Core', 'PostgreSQL']
   },
   {
-    icon: FiZap,
-    title: 'Apps & integrations',
-    text: 'Private apps, webhooks and middleware that wire Shopify to ERPs, 3PLs and email without fragile hacks.',
-    tags: ['GraphQL', 'Webhooks']
+    icon: FiShuffle,
+    title: 'Integrations',
+    text: 'Payment gateways, shipping providers, Stripe and Shopify Admin APIs wired together with reliable webhooks.',
+    tags: ['REST', 'GraphQL', 'Webhooks']
   }
 ];
 
 const About = () => (
   <section id="about" className="section">
     <div className="container">
-      <SectionHeader eyebrow="About me" title="Shopify is the product." accent="I ship the parts merchants touch." />
+      <SectionHeader eyebrow="About me" title="Full stack, front to back." accent="I ship the whole thing." />
 
       <div className="bento">
         <motion.article className="card bento__intro" {...reveal}>
@@ -74,16 +74,18 @@ const About = () => (
           </div>
           <h3>Hi, I&apos;m Suhail 👋</h3>
           <p>
-            Most of my week is spent in the Shopify admin, the theme editor and the code behind both. I work
-            with brands that have outgrown a template, need a careful migration, or hit a limit where Liquid,
-            the Storefront API or a small app is the right answer, not another page builder stacked on top.
+            I&apos;m a Full Stack Developer from Kochi, India. I build responsive, component-based front ends with
+            React and TypeScript, and secure, scalable back ends with .NET (C#, ASP.NET Core Web API) and PostgreSQL,
+            including multi-tenant SaaS with Stripe payments.
           </p>
           <p>
-            I care about how your store feels on a phone, how checkout behaves under discounts and shipping
-            rules, and how easy it is for your team to keep things tidy after launch.
+            Day to day I design REST and GraphQL APIs, integrate payment gateways, shipping providers and third-party
+            services, and build webhook-driven automation for e-commerce platforms. I work directly with clients from
+            requirements to deployment, and use AI coding tools (Claude, Copilot, Cursor) to ship clean, reliable code
+            faster.
           </p>
           <button type="button" className="btn btn--ink" onClick={() => startProject()}>
-            Tell me about your store
+            Let&apos;s work together
           </button>
         </motion.article>
 
@@ -99,7 +101,7 @@ const About = () => (
         </motion.div>
 
         <motion.article className="card card--forest bento__cares" {...reveal} transition={{ ...reveal.transition, delay: 0.15 }}>
-          <span className="eyebrow eyebrow--light">What I obsess over</span>
+          <span className="eyebrow eyebrow--light">What I care about</span>
           <ul className="checklist">
             {CARES.map((c) => (
               <li key={c}>
