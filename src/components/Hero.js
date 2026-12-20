@@ -1,9 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiArrowRight, FiDownload, FiZap, FiPlay, FiRotateCcw, FiCheck, FiX, FiCode } from 'react-icons/fi';
+import { FiArrowRight, FiZap, FiPlay, FiRotateCcw, FiCheck, FiX, FiCode } from 'react-icons/fi';
 import { scrollToId, startProject } from './utils';
-
-export const CV_URL = '/Suhail_Majeed_CV.pdf';
 
 const ease = [0.22, 1, 0.36, 1];
 
@@ -323,10 +321,7 @@ const Hero = () => {
             <button type="button" className="btn btn--accent btn--lg" onClick={() => startProject()}>
               Hire me <FiArrowRight />
             </button>
-            <a className="btn btn--ghost btn--lg" href={CV_URL} target="_blank" rel="noopener noreferrer">
-              <FiDownload /> Download CV
-            </a>
-            <button type="button" className="btn btn--text btn--lg" onClick={() => scrollToId('#portfolio')}>
+            <button type="button" className="btn btn--ghost btn--lg" onClick={() => scrollToId('#portfolio')}>
               See projects
             </button>
           </motion.div>
