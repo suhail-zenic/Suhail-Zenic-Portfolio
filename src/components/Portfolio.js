@@ -314,11 +314,27 @@ const FeaturedProject = ({ p, i }) => (
           Live demo <FiExternalLink />
         </a>
       </div>
+      <p className="feature__note mono">Hosted on a free tier: if it&apos;s been idle, the first load can take up to a minute.</p>
     </div>
   </motion.article>
 );
 
+/**
+ * The demos run on Render's free tier, which sleeps after 15 idle minutes and takes
+ * about a minute to wake. Pinging them as soon as someone opens the portfolio gives
+ * them that minute to start before the visitor scrolls down and clicks.
+ * (Keeping both awake 24/7 would exceed Render's 750 free hours a month.)
+ */
+const useWakeDemos = () => {
+  useEffect(() => {
+    PROJECTS.forEach((p) => {
+      fetch(p.url, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
+    });
+  }, []);
+};
+
 const Portfolio = () => {
+  useWakeDemos();
   const [filter, setFilter] = useState('all');
   const list = useMemo(() => (filter === 'all' ? STORES : STORES.filter((s) => s.category === filter)), [filter]);
 

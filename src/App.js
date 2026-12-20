@@ -11,8 +11,6 @@ import Experience from './components/Experience';
 import Portfolio from './components/Portfolio';
 import Services from './components/Services';
 import Process from './components/Process';
-import Reviews from './components/Reviews';
-import Blog from './components/Blog';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
@@ -66,8 +64,7 @@ function App() {
         <Portfolio />
         <Services />
         <Process />
-        <Reviews />
-        <Blog />
+        {/* Reviews and Blog are hidden until there is real content for them. */}
         <Contact />
       </main>
       <Footer />

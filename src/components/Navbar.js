@@ -9,7 +9,7 @@ const NAV_ITEMS = [
   { name: 'Experience', href: '#experience' },
   { name: 'Projects', href: '#portfolio' },
   { name: 'Services', href: '#services' },
-  { name: 'Reviews', href: '#reviews' }
+  { name: 'Process', href: '#process' }
 ];
 
 const Navbar = ({ darkMode, toggleDarkMode }) => {

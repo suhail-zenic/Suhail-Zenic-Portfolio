@@ -10,7 +10,6 @@ const LINKS = [
   { name: 'Projects', href: '#portfolio' },
   { name: 'Services', href: '#services' },
   { name: 'Process', href: '#process' },
-  { name: 'Notes', href: '#blog' },
   { name: 'Contact', href: '#contact' }
 ];
 

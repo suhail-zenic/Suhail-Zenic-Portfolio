@@ -1872,6 +1872,11 @@ html:not(.dark) .feature__metric strong {
   gap: 14px;
   flex-wrap: wrap;
 }
+.feature__note {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
 .clients-head {
   margin-top: 0;
 }
