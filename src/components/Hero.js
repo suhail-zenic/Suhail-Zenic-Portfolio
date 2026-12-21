@@ -312,7 +312,7 @@ const Hero = () => {
           </h1>
 
           <motion.p className="hero__lede" {...fade(0.5)}>
-            Hi, I&apos;m <strong>Suhail Majeed</strong>, a Full Stack Developer with 3+ years of experience. I build
+            Hi, I&apos;m <strong>Suhail Majeed</strong>, a Full Stack Developer with 4+ years of experience. I build
             React &amp; TypeScript front ends, secure <strong>.NET</strong> back ends on PostgreSQL, multi-tenant SaaS
             with Stripe, and the APIs, webhooks and integrations that hold it all together.
           </motion.p>
@@ -328,7 +328,7 @@ const Hero = () => {
 
           <motion.ul className="hero__proof" {...fade(0.7)}>
             <li>
-              <strong>3+ yrs</strong>
+              <strong>4+ yrs</strong>
               <span>building for the web</span>
             </li>
             <li>
