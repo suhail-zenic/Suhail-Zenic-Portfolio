@@ -109,6 +109,9 @@ const Xray = () => {
   const [cycle, setCycle] = useState(0);
   const [open, setOpen] = useState(false);
   const stageRef = useRef(null);
+  const tiltFrame = useRef(0);
+
+  useEffect(() => () => cancelAnimationFrame(tiltFrame.current), []);
 
   const run = useCallback(() => {
     clear();
@@ -126,15 +129,20 @@ const Xray = () => {
   }, [cycle, run]);
 
   const onMove = (e) => {
-    const el = stageRef.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const dx = (e.clientX - r.left) / r.width - 0.5;
-    const dy = (e.clientY - r.top) / r.height - 0.5;
-    el.style.setProperty('--rz', `${-38 + dx * 22}deg`);
-    el.style.setProperty('--rx', `${56 - dy * 14}deg`);
+    const { clientX, clientY } = e;
+    cancelAnimationFrame(tiltFrame.current);
+    tiltFrame.current = requestAnimationFrame(() => {
+      const el = stageRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const dx = (clientX - r.left) / r.width - 0.5;
+      const dy = (clientY - r.top) / r.height - 0.5;
+      el.style.setProperty('--rz', `${-38 + dx * 22}deg`);
+      el.style.setProperty('--rx', `${56 - dy * 14}deg`);
+    });
   };
   const onLeave = () => {
+    cancelAnimationFrame(tiltFrame.current);
     setOpen(false);
     const el = stageRef.current;
     if (!el) return;
@@ -250,19 +258,32 @@ const Xray = () => {
 
 const Hero = () => {
   const ref = useRef(null);
+  const spotRef = useRef(null);
+  const frame = useRef(0);
+  const pointer = useRef({ x: 0, y: 0 });
 
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
+  // At most one spotlight update per frame, moved with transform so nothing repaints.
   const onMove = (e) => {
-    const el = ref.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    el.style.setProperty('--my', `${e.clientY - r.top}px`);
+    pointer.current = { x: e.clientX, y: e.clientY };
+    if (frame.current) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = 0;
+      const el = ref.current;
+      const spot = spotRef.current;
+      if (!el || !spot) return;
+      const r = el.getBoundingClientRect();
+      const x = pointer.current.x - r.left - r.width * 0.75;
+      const y = pointer.current.y - r.top - r.height * 0.35;
+      spot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    });
   };
 
   return (
     <section id="home" className="hero" ref={ref} onPointerMove={onMove}>
       <div className="hero__grid-bg" aria-hidden />
-      <div className="hero__spot" aria-hidden />
+      <div className="hero__spot" ref={spotRef} aria-hidden />
       <div className="hero__glow" aria-hidden />
 
       <div className="container hero__grid">

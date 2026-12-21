@@ -28,15 +28,25 @@ const getInitialTheme = () => {
 /** Cards with the `glow` class get a spotlight that follows the pointer. */
 const useGlow = () => {
   useEffect(() => {
+    let frame = 0;
+    let last = null;
     const onMove = (e) => {
-      const el = e.target.closest?.('.glow');
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      el.style.setProperty('--gx', `${e.clientX - r.left}px`);
-      el.style.setProperty('--gy', `${e.clientY - r.top}px`);
+      last = e;
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const el = last.target.closest?.('.glow');
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--gx', `${last.clientX - r.left}px`);
+        el.style.setProperty('--gy', `${last.clientY - r.top}px`);
+      });
     };
     document.addEventListener('pointermove', onMove, { passive: true });
-    return () => document.removeEventListener('pointermove', onMove);
+    return () => {
+      document.removeEventListener('pointermove', onMove);
+      cancelAnimationFrame(frame);
+    };
   }, []);
 };
 

@@ -83,18 +83,6 @@ body {
   transition: background-color 0.5s var(--ease), color 0.5s var(--ease);
 }
 
-/* film grain */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 300;
-  opacity: 0.5;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
 #root {
   position: relative;
   z-index: 1;
@@ -733,13 +721,17 @@ html:not(.dark) .nav__link.is-active::after {
 }
 .hero__spot {
   position: absolute;
-  inset: 0;
+  left: 75%;
+  top: 35%;
+  width: 1040px;
+  height: 1040px;
+  margin: -520px 0 0 -520px;
   pointer-events: none;
-  background: radial-gradient(520px circle at var(--mx, 75%) var(--my, 35%), rgba(212, 255, 58, 0.09), transparent 60%);
-  transition: background 0.1s;
+  background: radial-gradient(520px circle at center, rgba(212, 255, 58, 0.09), transparent 60%);
+  will-change: transform;
 }
 html:not(.dark) .hero__spot {
-  background: radial-gradient(520px circle at var(--mx, 75%) var(--my, 35%), rgba(255, 90, 54, 0.08), transparent 60%);
+  background: radial-gradient(520px circle at center, rgba(255, 90, 54, 0.08), transparent 60%);
 }
 .hero__glow {
   position: absolute;
@@ -749,6 +741,7 @@ html:not(.dark) .hero__spot {
     radial-gradient(520px 380px at 82% 38%, rgba(212, 255, 58, 0.16), transparent 70%),
     radial-gradient(440px 340px at 8% 96%, rgba(255, 90, 54, 0.14), transparent 70%);
   animation: drift 14s ease-in-out infinite alternate;
+  will-change: transform;
 }
 html:not(.dark) .hero__glow {
   background:
@@ -1401,6 +1394,7 @@ html:not(.dark) .hero__glow {
   display: flex;
   width: max-content;
   animation: marquee 38s linear infinite;
+  will-change: transform;
 }
 .marquee:hover .marquee__track {
   animation-play-state: paused;

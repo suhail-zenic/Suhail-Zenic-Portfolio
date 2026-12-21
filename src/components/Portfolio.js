@@ -99,17 +99,27 @@ const StorePreview = ({ url, accent, name, priority }) => {
   );
 };
 
+const tiltFrames = new WeakMap();
+
 const tilt = (e) => {
   if (e.pointerType !== 'mouse') return;
   const el = e.currentTarget;
-  const r = el.getBoundingClientRect();
-  const x = (e.clientX - r.left) / r.width - 0.5;
-  const y = (e.clientY - r.top) / r.height - 0.5;
-  el.style.setProperty('--ry', `${x * 8}deg`);
-  el.style.setProperty('--rx', `${-y * 8}deg`);
+  const { clientX, clientY } = e;
+  cancelAnimationFrame(tiltFrames.get(el));
+  tiltFrames.set(
+    el,
+    requestAnimationFrame(() => {
+      const r = el.getBoundingClientRect();
+      const x = (clientX - r.left) / r.width - 0.5;
+      const y = (clientY - r.top) / r.height - 0.5;
+      el.style.setProperty('--ry', `${x * 8}deg`);
+      el.style.setProperty('--rx', `${-y * 8}deg`);
+    })
+  );
 };
 
 const untilt = (e) => {
+  cancelAnimationFrame(tiltFrames.get(e.currentTarget));
   e.currentTarget.style.setProperty('--ry', '0deg');
   e.currentTarget.style.setProperty('--rx', '0deg');
 };
