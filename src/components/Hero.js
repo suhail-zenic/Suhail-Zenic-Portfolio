@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { FiArrowRight, FiZap, FiPlay, FiRotateCcw, FiCheck, FiX, FiCode } from 'react-icons/fi';
+import { motion } from 'framer-motion';
+import { FiArrowRight, FiPlay, FiRotateCcw, FiCheck, FiCode } from 'react-icons/fi';
 import { scrollToId, startProject } from './utils';
 
 const ease = [0.22, 1, 0.36, 1];
@@ -39,228 +39,210 @@ const useTimers = () => {
   return { later, clear };
 };
 
-/* ---------- Demo 1: QueueLess race test ---------- */
-const SLOTS = ['09:30', '10:00', '10:30', '11:00'];
-const TARGET = '10:30';
+/* ---------- Stack X-ray: one request travelling front to back ---------- */
+const LAYERS = [
+  { key: 'ui', tag: 'UI', name: 'React + TypeScript', detail: 'Click “Pay” → POST /api/checkout', ms: 0, tone: 'var(--sky)' },
+  { key: 'api', tag: 'API', name: 'ASP.NET Core', detail: 'JWT ✓ · validate · tenant scope', ms: 18, tone: 'var(--lilac)' },
+  { key: 'db', tag: 'DB', name: 'PostgreSQL', detail: 'INSERT order · commit', ms: 4, tone: 'var(--mint)' },
+  { key: 'pay', tag: 'PAY', name: 'Stripe', detail: 'PaymentIntent succeeded', ms: 212, tone: 'var(--sun)' },
+  { key: 'hook', tag: 'HOOK', name: 'Webhook → UI', detail: 'Signature ✓ · UI updates live', ms: 41, tone: 'var(--coral)' }
+];
+const PLATES = LAYERS.slice(0, 4);
+const STEP_AT = [0, 700, 1300, 1900, 2700];
+const DONE_AT = 3400;
+const LOOP_MS = 7000;
+const DOTS = 19;
 
-const RaceTest = ({ autoRun, onTouch }) => {
-  const { later, clear } = useTimers();
-  const [phase, setPhase] = useState('idle'); // idle | running | done
-  const [logs, setLogs] = useState([]);
-
-  const fire = useCallback(() => {
-    clear();
-    setLogs([]);
-    setPhase('running');
-    const winner = Math.floor(Math.random() * 10);
-    const order = Array.from({ length: 10 }, (_, i) => i).sort(() => Math.random() - 0.5);
-    order.forEach((req, i) => {
-      later(() => {
-        setLogs((l) => [...l, { id: req + 1, ok: req === winner }]);
-      }, 160 + i * 120);
-    });
-    later(() => setPhase('done'), 160 + 10 * 120 + 200);
-  }, [clear, later]);
-
-  useEffect(() => {
-    if (!autoRun) return undefined;
-    const t = setTimeout(fire, 700);
-    return () => clearTimeout(t);
-  }, [autoRun, fire]);
-
-  const booked = phase === 'done';
-
-  return (
-    <div className="lab__pane">
-      <div className="lab__head">
-        <span className="lab__method">POST</span>
-        <span className="mono">/api/tenants/glow-salon/bookings</span>
+const PlateArt = ({ kind, step }) => {
+  if (kind === 'ui') {
+    const paid = step >= 4;
+    return (
+      <div className="pa pa-ui">
+        <i className="pa-bar" />
+        <i className="pa-bar pa-bar--s" />
+        <b className="pa-price">$129.00</b>
+        <span className={`pa-btn ${paid ? 'is-paid' : ''} ${step === 0 ? 'is-press' : ''}`}>{paid ? 'Paid ✓' : 'Pay'}</span>
       </div>
-
-      <div className="slots">
-        {SLOTS.map((s) => (
-          <span key={s} className={`slot ${s === TARGET ? 'slot--target' : ''} ${s === TARGET && booked ? 'is-booked' : ''}`}>
-            <b>{s}</b>
-            <small>{s === TARGET ? (booked ? 'Booked ✓' : '10 clients want this') : 'Free'}</small>
+    );
+  }
+  if (kind === 'api') {
+    return (
+      <div className="pa pa-api mono">
+        <span>
+          <em>POST</em> /api/checkout
+        </span>
+        <span>auth: JWT ✓</span>
+        <span className={step >= 1 ? 'is-on' : ''}>{step >= 1 ? '→ 201 Created' : '…'}</span>
+      </div>
+    );
+  }
+  if (kind === 'db') {
+    return (
+      <div className="pa pa-db">
+        {[0, 1, 2].map((r) => (
+          <span key={r} className="pa-row">
+            <i />
+            <i />
+            <i />
           </span>
         ))}
-      </div>
-
-      <div className="logs" aria-live="polite">
-        {logs.length === 0 && <span className="logs__empty">Waiting for requests…</span>}
-        <AnimatePresence initial={false}>
-          {logs.map((l) => (
-            <motion.div
-              key={l.id}
-              className={`log ${l.ok ? 'log--ok' : 'log--err'}`}
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.25 }}
-            >
-              <span className="log__icon">{l.ok ? <FiCheck /> : <FiX />}</span>
-              <span className="log__req">req #{String(l.id).padStart(2, '0')}</span>
-              <span className="log__status">{l.ok ? '201 Created' : '409 Conflict'}</span>
-              <span className="log__note">{l.ok ? 'slot reserved' : 'exclusion constraint'}</span>
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </div>
-
-      <div className="lab__foot">
-        <span className="lab__result">
-          {phase === 'done' ? (
-            <>
-              <b>1</b> succeeded · <b>9</b> rejected by PostgreSQL
-            </>
-          ) : phase === 'running' ? (
-            'Firing 10 concurrent requests…'
-          ) : (
-            'Can two people book the same slot?'
-          )}
+        <span className={`pa-row pa-row--new ${step >= 2 ? 'is-on' : ''}`}>
+          <i />
+          <i />
+          <i />
         </span>
-        <button
-          type="button"
-          className="lab__btn"
-          disabled={phase === 'running'}
-          onClick={() => {
-            onTouch();
-            fire();
-          }}
-        >
-          {phase === 'done' ? <FiRotateCcw /> : <FiZap />} {phase === 'done' ? 'Run again' : 'Fire 10 requests'}
-        </button>
       </div>
+    );
+  }
+  return (
+    <div className="pa pa-pay">
+      <span className="pa-chip" />
+      <span className="mono">•••• 4242</span>
+      <span className={`mono pa-status ${step >= 3 ? 'is-on' : ''}`}>{step >= 3 ? 'succeeded' : 'pending'}</span>
     </div>
   );
 };
 
-/* ---------- Demo 2: FlowForge workflow run ---------- */
-const NODES = [
-  { type: 'Trigger', label: 'Stripe webhook received' },
-  { type: 'Code', label: 'Verify signature & dedupe' },
-  { type: 'Branch', label: 'Amount > $100?', extra: 'true →' },
-  { type: 'HTTP', label: 'Notify team on Slack' },
-  { type: 'Email', label: 'Send receipt to customer' }
-];
-
-const FlowRun = ({ autoRun, onTouch }) => {
+const Xray = () => {
   const { later, clear } = useTimers();
-  const [step, setStep] = useState(-1); // index of running node; NODES.length = finished
-  const [runId, setRunId] = useState(2041);
+  const [step, setStep] = useState(-1); // -1 idle · 0..4 travelling · 5 done
+  const [cycle, setCycle] = useState(0);
+  const [open, setOpen] = useState(false);
+  const stageRef = useRef(null);
 
   const run = useCallback(() => {
     clear();
-    setStep(0);
-    setRunId((r) => r + 1);
-    NODES.forEach((_, i) => later(() => setStep(i + 1), 520 * (i + 1)));
+    STEP_AT.forEach((t, i) => later(() => setStep(i), t));
+    later(() => setStep(5), DONE_AT);
   }, [clear, later]);
 
   useEffect(() => {
-    if (!autoRun) return undefined;
-    const t = setTimeout(run, 600);
-    return () => clearTimeout(t);
-  }, [autoRun, run]);
+    const first = setTimeout(run, cycle === 0 ? 1000 : 0);
+    const loop = setInterval(run, LOOP_MS);
+    return () => {
+      clearTimeout(first);
+      clearInterval(loop);
+    };
+  }, [cycle, run]);
 
-  const finished = step >= NODES.length;
-  const running = step >= 0 && !finished;
+  const onMove = (e) => {
+    const el = stageRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const dx = (e.clientX - r.left) / r.width - 0.5;
+    const dy = (e.clientY - r.top) / r.height - 0.5;
+    el.style.setProperty('--rz', `${-38 + dx * 22}deg`);
+    el.style.setProperty('--rx', `${56 - dy * 14}deg`);
+  };
+  const onLeave = () => {
+    setOpen(false);
+    const el = stageRef.current;
+    if (!el) return;
+    el.style.removeProperty('--rz');
+    el.style.removeProperty('--rx');
+  };
 
-  return (
-    <div className="lab__pane">
-      <div className="lab__head">
-        <span className="lab__method lab__method--live">LIVE</span>
-        <span className="mono">SignalR · /hubs/runs · run #{runId}</span>
-      </div>
-
-      <ol className="flow">
-        {NODES.map((n, i) => {
-          const state = step > i ? 'done' : step === i ? 'running' : 'idle';
-          return (
-            <li key={n.label} className={`flow__node is-${state}`}>
-              <span className="flow__dot" aria-hidden>
-                {state === 'done' ? <FiCheck /> : null}
-              </span>
-              <span className="flow__type mono">{n.type}</span>
-              <span className="flow__label">{n.label}</span>
-              {n.extra && state === 'done' && <span className="flow__extra mono">{n.extra}</span>}
-            </li>
-          );
-        })}
-      </ol>
-
-      <div className="lab__foot">
-        <span className="lab__result">
-          {finished ? (
-            <>
-              Run completed in <b>2.6s</b> · survives restarts
-            </>
-          ) : running ? (
-            'Streaming node progress…'
-          ) : (
-            'A workflow engine you can watch.'
-          )}
-        </span>
-        <button
-          type="button"
-          className="lab__btn"
-          disabled={running}
-          onClick={() => {
-            onTouch();
-            run();
-          }}
-        >
-          {finished ? <FiRotateCcw /> : <FiPlay />} {finished ? 'Run again' : 'Run workflow'}
-        </button>
-      </div>
-    </div>
-  );
-};
-
-const TABS = [
-  { key: 'race', app: 'queueless', file: 'race-test', Comp: RaceTest },
-  { key: 'flow', app: 'flowforge', file: 'live-run', Comp: FlowRun }
-];
-
-const Lab = () => {
-  const [tab, setTab] = useState(0);
-  const [touched, setTouched] = useState(false);
-
-  useEffect(() => {
-    if (touched) return undefined;
-    const t = setInterval(() => setTab((i) => (i + 1) % TABS.length), 7000);
-    return () => clearInterval(t);
-  }, [touched]);
-
-  const Active = TABS[tab].Comp;
+  const gap = open ? 92 : 68;
+  const level = step >= 4 ? 0 : Math.max(step, 0);
+  const packetZ = (PLATES.length - 1 - level) * gap + 8;
+  const travelling = step >= 0 && step <= 4;
+  const total = step < 0 ? 0 : LAYERS.slice(0, Math.min(step, 4) + 1).reduce((a, l) => a + l.ms, 0);
 
   return (
-    <div className="lab">
-      <div className="lab__top">
+    <div className="xray">
+      <div className="xray__top">
         <span className="browser__dots" aria-hidden>
           <i />
           <i />
           <i />
         </span>
-        <div className="lab__tabs" role="tablist" aria-label="Live demos">
-          {TABS.map((t, i) => (
-            <button
-              key={t.key}
-              type="button"
-              role="tab"
-              aria-selected={tab === i}
-              className={`lab__tab ${tab === i ? 'is-active' : ''}`}
-              onClick={() => {
-                setTab(i);
-                setTouched(true);
-              }}
-            >
-              <span>{t.app}</span>
-              <span className="lab__tab-file">/{t.file}</span>
-            </button>
-          ))}
-        </div>
+        <span className="mono xray__title">x-ray · one request, front to back</span>
+        <span className="mono xray__live">
+          <span className="pulse-dot" /> live
+        </span>
       </div>
-      <div className="lab__body">
-        <Active key={TABS[tab].key} autoRun onTouch={() => setTouched(true)} />
+
+      <div className="xray__body">
+        <div
+          className="xray__stage"
+          ref={stageRef}
+          onPointerMove={onMove}
+          onPointerEnter={() => setOpen(true)}
+          onPointerLeave={onLeave}
+          aria-hidden
+        >
+          <div className="xray__scene" style={{ '--gap': `${gap}px` }}>
+            {PLATES.map((l, i) => {
+              const hit = step === i || (i === 0 && step === 4);
+              const done = step > i && step <= 5;
+              return (
+                <div
+                  key={l.key}
+                  className={`plate ${hit ? 'is-hit' : ''} ${done ? 'is-done' : ''}`}
+                  style={{ '--i': PLATES.length - 1 - i, '--tone': l.tone }}
+                >
+                  <span className="plate__tag mono">{l.tag}</span>
+                  <PlateArt kind={l.key} step={step} />
+                </div>
+              );
+            })}
+            {Array.from({ length: DOTS }, (_, k) => (
+              <span key={k} className="xray__dot" style={{ '--k': k }} />
+            ))}
+            <motion.span
+              className={`packet ${step >= 4 ? 'packet--back' : ''}`}
+              initial={false}
+              animate={{ z: packetZ, opacity: travelling ? 1 : 0 }}
+              transition={{ duration: step === 4 ? 0.7 : 0.45, ease }}
+            />
+          </div>
+        </div>
+
+        <ol className="xray__legend">
+          {LAYERS.map((l, i) => {
+            const state = step === i ? 'active' : step > i ? 'done' : 'idle';
+            return (
+              <li key={l.key} className={`xl is-${state}`} style={{ '--tone': l.tone }}>
+                <span className="xl__dot" aria-hidden>
+                  {state === 'done' ? <FiCheck /> : null}
+                </span>
+                <span className="xl__text">
+                  <b>{l.name}</b>
+                  <small>{l.detail}</small>
+                </span>
+                <span className="xl__ms mono">{state === 'idle' ? '' : `+${l.ms}ms`}</span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+
+      <div className="lab__foot xray__foot">
+        <span className="lab__result">
+          {step >= 5 ? (
+            <>
+              Round trip <b>{total}ms</b> · 4 layers, one developer
+            </>
+          ) : step >= 0 ? (
+            <>
+              Tracing request… <b>{total}ms</b>
+            </>
+          ) : (
+            'Watch a payment travel through the stack.'
+          )}
+        </span>
+        <button
+          type="button"
+          className="lab__btn"
+          disabled={travelling}
+          onClick={() => {
+            clear();
+            setStep(-1);
+            setCycle((c) => c + 1);
+          }}
+        >
+          {step >= 5 ? <FiRotateCcw /> : <FiPlay />} {step >= 5 ? 'Send again' : 'Send request'}
+        </button>
       </div>
     </div>
   );
@@ -362,13 +344,13 @@ const Hero = () => {
             <FiCode className="spinner-badge__icon" />
           </div>
 
-          <Lab />
+          <Xray />
 
           <p className="hero__hint mono">
             <span className="hero__hint-arrow" aria-hidden>
               ↑
             </span>
-            Click around. Real patterns from my own projects.
+            Hover the stack to pull it apart. I build every layer.
           </p>
         </motion.div>
       </div>
